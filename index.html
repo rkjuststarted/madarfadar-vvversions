@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MADARFADAR — Cigg Tracker 🚬</title>
+  <meta name="description" content="MADARFADAR – Daily cigg tracker, quit journey & spending history. কত টানলি আজকে?" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════════════════ */
+    :root {
+      --bg:          #fdf6ec;
+      --bg-mesh:     linear-gradient(145deg, #fdf6ec 0%, #f5e8d4 55%, #eedcc4 100%);
+      --glass:       rgba(255,255,255,0.60);
+      --glass-deep:  rgba(255,255,255,0.84);
+      --glass-bd:    rgba(255,255,255,0.88);
+      --shadow:      0 8px 32px rgba(160,100,40,0.12), 0 2px 6px rgba(160,100,40,0.06);
+      --shadow-lg:   0 20px 60px rgba(160,100,40,0.18), 0 4px 14px rgba(160,100,40,0.08);
+      --accent:      #e07030;
+      --accent-dk:   #c25520;
+      --gold:        #c8962a;
+      --gold-lt:     #ddb84a;
+      --green:       #38a169;
+      --red:         #e53e3e;
+      --text:        #261608;
+      --text2:       #5c3a1e;
+      --muted:       #9a7050;
+      --r:           22px;
+      --r-sm:        15px;
+      --r-xs:        10px;
+      --nav-h:       72px;
+      --hdr-h:       64px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bn { font-family: 'Hind Siliguri', sans-serif; }
+
+    /* ═══════════════════════════════════════════════
+       ANIMATED ORB BACKGROUND (from MADARFLICKERS)
+    ═══════════════════════════════════════════════ */
+    .bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(75px);
+      animation: orb-drift ease-in-out infinite; opacity: 0;
+    }
+    .orb1 { width: 420px; height: 420px; top: -8%;  left: -10%; background: rgba(220,170,90,0.22);  animation-duration: 22s; animation-delay: 0s; }
+    .orb2 { width: 340px; height: 340px; top: 15%;  right: -8%; background: rgba(224,110,50,0.17);  animation-duration: 28s; animation-delay: -9s; }
+    .orb3 { width: 290px; height: 290px; bottom: 8%; left: 18%;  background: rgba(200,140,70,0.16);  animation-duration: 20s; animation-delay: -15s; }
+    .orb4 { width: 240px; height: 240px; bottom:-4%; right: 6%;  background: rgba(230,90,40,0.12);   animation-duration: 26s; animation-delay: -6s; }
+    @keyframes orb-drift {
+      0%   { transform: translateY(14px) scale(0.93); opacity: 0; }
+      8%   { opacity: 1; }
+      50%  { transform: translateY(-22px) scale(1.09); opacity: 1; }
+      92%  { opacity: 1; }
+      100% { transform: translateY(14px) scale(0.93); opacity: 0; }
+    }
+
+    /* ═══════════════════════════════════════════════
+       SMOKE CANVAS
+    ═══════════════════════════════════════════════ */
+    #smokeCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CROSSED CIGGS WATERMARK (bottom)
+    ═══════════════════════════════════════════════ */
+    .cigg-watermark {
+      position: fixed; bottom: calc(var(--nav-h) - 14px); left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 85vw); opacity: 0.10; z-index: 2; pointer-events: none;
+    }
+
+    /* ═══════════════════════════════════════════════
+       FIXED HEADER
+    ═══════════════════════════════════════════════ */
+    .app-header {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--hdr-h); z-index: 50;
+      background: rgba(253,246,236,0.76);
+      backdrop-filter: blur(22px) saturate(1.7);
+      -webkit-backdrop-filter: blur(22px) saturate(1.7);
+      border-bottom: 1px solid rgba(255,255,255,0.75);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 20px rgba(160,100,40,0.08);
+    }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif; font-size: 1.55rem; font-weight: 800;
+      display: flex; align-items: baseline; letter-spacing: 0.015em;
+    }
+    .logo-m { color: var(--text); }
+    .logo-f { color: var(--gold); }
+    .logo-e { font-size: 1.1rem; margin-left: 7px; }
+
+    /* ═══════════════════════════════════════════════
+       BOTTOM NAV
+    ═══════════════════════════════════════════════ */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h); z-index: 50;
+      background: rgba(253,246,236,0.90);
+      backdrop-filter: blur(26px) saturate(1.9);
+      -webkit-backdrop-filter: blur(26px) saturate(1.9);
+      border-top: 1px solid rgba(255,255,255,0.84);
+      display: flex; align-items: stretch; justify-content: space-around;
+      padding: 0 6px; padding-bottom: env(safe-area-inset-bottom,0px);
+      box-shadow: 0 -4px 28px rgba(160,100,40,0.10);
+    }
+    .nav-tab {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; border: none; background: none; cursor: pointer; border-radius: 14px;
+      color: var(--muted); transition: all 0.22s cubic-bezier(.4,0,.2,1);
+      position: relative; padding: 8px 4px;
+    }
+    .nav-tab:hover { background: rgba(200,150,42,0.07); }
+    .nav-tab.active { color: var(--gold); }
+    .nav-icon {
+      font-size: 1.4rem; line-height: 1;
+      transition: transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .nav-tab.active .nav-icon { transform: scale(1.22) translateY(-2px); }
+    .nav-label {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.68rem;
+      font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .nav-badge {
+      position: absolute; top: 6px; right: calc(50% - 20px);
+      background: var(--red); color: white; border-radius: 50%;
+      width: 17px; height: 17px; font-size: 0.6rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(229,62,62,0.45);
+      animation: pulse 1.8s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.22)} }
+
+    /* ═══════════════════════════════════════════════
+       VIEW CONTAINER
+    ═══════════════════════════════════════════════ */
+    .views {
+      position: relative; z-index: 3;
+      padding-top: calc(var(--hdr-h) + 14px);
+      padding-bottom: calc(var(--nav-h) + 20px);
+      min-height: 100vh;
+    }
+    .view {
+      display: none; max-width: 680px; margin: 0 auto;
+      padding: 0 16px 24px;
+      animation: venter .32s cubic-bezier(.4,0,.2,1);
+    }
+    .view.active { display: block; }
+    @keyframes venter { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ═══════════════════════════════════════════════
+       PAGE HEADING BLOCK
+    ═══════════════════════════════════════════════ */
+    .pg-head { text-align: center; margin: 10px 0 22px; }
+    .pg-pill {
+      display: inline-block; font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.66rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--muted); background: var(--glass-deep); border: 1px solid var(--glass-bd);
+      border-radius: 50px; padding: 4px 16px; margin-bottom: 10px;
+      backdrop-filter: blur(12px);
+    }
+    .pg-title {
+      font-family: 'Space Grotesk', sans-serif; font-weight: 800;
+      font-size: clamp(2.2rem, 8vw, 3.2rem); line-height: 1.0; margin-bottom: 4px;
+    }
+    .pg-title .dk { color: var(--text); }
+    .pg-title .gd { color: var(--gold); }
+    .pg-sub {
+      font-family: 'Hind Siliguri', sans-serif; font-size: 0.9rem; color: var(--muted);
+    }
+
+    /* ═══════════════════════════════════════════════
+       GLASS CARD
+    ═══════════════════════════════════════════════ */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(1.7);
+      -webkit-backdrop-filter: blur(22px) saturate(1.7);
+      border: 1.5px solid var(--glass-bd);
+      border-radius: var(--r); padding: 22px 20px;
+      box-shadow: var(--shadow); margin-bottom: 14px;
+      position: relative; overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0; border-radius: var(--r);
+      background: linear-gradient(145deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 100%);
+      pointer-events: none;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+    /* Colored top accent bar */
+    .card-bar {
+      height: 3px; border-radius: 3px 3px 0 0;
+      margin: -22px -20px 18px; position: relative; z-index: 1;
+    }
+    .bar-o { background: linear-gradient(90deg, var(--accent), var(--gold)); }
+    .bar-r { background: linear-gradient(90deg, var(--red), #fc8181); }
+    .bar-g { background: linear-gradient(90deg, var(--green), #68d391); }
+    .bar-d { background: linear-gradient(90deg, var(--gold), var(--gold-lt)); }
+
+    /* Card title row */
+    .ctitle {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .ctitle::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(160,100,40,.18),transparent); }
+
+    /* ═══════════════════════════════════════════════
+       RED WARNING PILL (inline, threshold indicator)
+    ═══════════════════════════════════════════════ */
+    .warn-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(229,62,62,0.10); border: 1px solid rgba(229,62,62,0.25);
+      border-radius: 50px; padding: 3px 12px;
+      font-size: 0.73rem; font-weight: 700; color: var(--red);
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+    .warn-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+      animation: pulse 1.1s ease infinite;
+    }
+
+    /* ═══════════════════════════════════════════════
+       TRACKER — BRAND GRID
+    ═══════════════════════════════════════════════ */
+    .brand-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(148px,1fr)); gap: 10px;
+    }
+    .brand-card {
+      background: rgba(255,255,255,0.58); border: 1.5px solid rgba(255,255,255,0.85);
+      border-radius: var(--r-sm); padding: 14px 12px; cursor: pointer;
+      transition: all .22s cubic-bezier(.4,0,.2,1); position: relative; overflow: hidden;
+    }
+    .brand-card::after {
+      content:''; position:absolute; inset:0; border-radius:var(--r-sm);
+      background: linear-gradient(135deg,rgba(200,150,42,.12),rgba(224,112,48,.07));
+      opacity:0; transition:opacity .22s;
+    }
+    .brand-card:hover::after,.brand-card.sel::after { opacity:1; }
+    .brand-card:hover { transform:translateY(-3px) scale(1.018); box-shadow:0 8px 24px rgba(200,100,40,.16); }
+    .brand-card.sel {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2.5px rgba(200,150,42,.24), 0 8px 24px rgba(200,100,40,.14);
+      transform: translateY(-3px) scale(1.018);
+    }
+    .brand-card.sel .bn-name { color: var(--accent-dk); }
+    .bn-emoji { font-size: 1.6rem; margin-bottom: 7px; display: block; }
+    .bn-name  { font-family:'Space Grotesk',sans-serif; font-size:.84rem; font-weight:700; color:var(--text); margin-bottom:3px; }
+    .bn-price { font-size:.75rem; color:var(--muted); }
+    .bn-price b { color:var(--gold); font-weight:700; }
+    #brandWarnMsg {
+      font-family:'Hind Siliguri',sans-serif; font-size:.8rem; font-weight:700;
+      color:var(--red); margin-top:10px; display:none;
+    }
+
+    /* ═══════════════════════════════════════════════
+       TRACKER — QTY PICKER
+    ═══════════════════════════════════════════════ */
+    .qty-row { display:flex; align-items:center; gap:14px; margin:14px 0; }
+    .qty-btn {
+      width:48px; height:48px; border-radius:50%;
+      border:2px solid var(--accent); background:rgba(255,255,255,.72);
+      color:var(--accent); font-size:1.5rem; font-weight:700;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      transition:all .18s ease;
+    }
+    .qty-btn:hover { background:var(--accent); color:white; transform:scale(1.12); box-shadow:0 4px 14px rgba(224,112,48,.35); }
+    .qty-btn:active { transform:scale(.94); }
+    .qty-num {
+      font-family:'Space Grotesk',sans-serif; font-size:3.4rem; font-weight:800;
+      color:var(--accent); min-width:66px; text-align:center; line-height:1;
+    }
+    .qty-lbl { font-size:.82rem; color:var(--muted); flex:1; }
+
+    /* Danger bar */
+    .dbar-wrap { background:rgba(200,150,80,.12); border-radius:50px; height:7px; overflow:hidden; margin-bottom:6px; }
+    .dbar { height:100%; border-radius:50px; background:linear-gradient(90deg,#68d391 0%,#f6ad55 50%,#e53e3e 100%); width:0%; transition:width .55s cubic-bezier(.34,1.56,.64,1); }
+    .dbar-labels { display:flex; justify-content:space-between; font-size:.68rem; color:var(--muted); margin-bottom:16px; }
+
+    /* Threshold warning pills row */
+    .thresh-pills { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:14px; }
+
+    /* Add button */
+    .add-btn {
+      width:100%; padding:17px; border-radius:var(--r-sm); border:none;
+      background:linear-gradient(135deg,var(--accent) 0%,var(--accent-dk) 100%);
+      color:white; font-family:'Space Grotesk',sans-serif; font-size:.95rem;
+      font-weight:700; letter-spacing:.06em; cursor:pointer;
+      box-shadow:0 6px 22px rgba(224,112,48,.38);
+      transition:all .2s ease; position:relative; overflow:hidden;
+    }
+    .add-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(224,112,48,.48); }
+    .add-btn:active { transform:scale(.97); }
+    .add-btn::after {
+      content:''; position:absolute; top:50%; left:50%; width:0; height:0;
+      background:rgba(255,255,255,.22); border-radius:50%;
+      transform:translate(-50%,-50%);
+      transition:width .45s ease,height .45s ease,opacity .45s; opacity:0;
+    }
+    .add-btn:active::after { width:340px; height:340px; opacity:1; transition:0s; }
+
+    /* ═══════════════════════════════════════════════
+       TODAY'S DAMAGE STATS
+    ═══════════════════════════════════════════════ */
+    .damage-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px; }
+    .dmg-box {
+      background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.84);
+      border-radius:var(--r-sm); padding:14px 10px; text-align:center;
+      transition:all .2s ease;
+    }
+    .dmg-box:hover { background:rgba(255,255,255,.76); transform:translateY(-2px); }
+    .dmg-lbl { font-family:'Space Grotesk',sans-serif; font-size:.61rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    .dmg-val { font-family:'Space Grotesk',sans-serif; font-size:1.75rem; font-weight:800; color:var(--accent); line-height:1; }
+    .dmg-sub { font-family:'Hind Siliguri',sans-serif; font-size:.7rem; color:var(--muted); margin-top:4px; }
+
+    /* Roast banner */
+    .roast-banner {
+      padding:10px 15px; border-radius:var(--r-xs); font-family:'Hind Siliguri',sans-serif;
+      font-size:.88rem; font-weight:600; text-align:center; margin-bottom:0;
+      display:none; transition:all .3s ease;
+    }
+    .roast-banner.show { display:block; }
+    .rb-ok    { background:rgba(224,112,48,.09); border:1px solid rgba(224,112,48,.2); color:var(--accent-dk); }
+    .rb-warn  { background:rgba(229,62,62,.09);  border:1px solid rgba(229,62,62,.22); color:var(--red); }
+
+    /* ═══════════════════════════════════════════════
+       SESSION LOG
+    ═══════════════════════════════════════════════ */
+    .log-list { list-style:none; display:flex; flex-direction:column; gap:7px; max-height:270px; overflow-y:auto; }
+    .log-list::-webkit-scrollbar { width:3px; }
+    .log-list::-webkit-scrollbar-thumb { background:rgba(200,150,42,.3); border-radius:10px; }
+    .log-item {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:11px 14px; background:rgba(255,255,255,.52); border:1px solid rgba(255,255,255,.84);
+      border-radius:var(--r-xs); font-size:.86rem;
+      animation:sldin .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes sldin { from{opacity:0;transform:translateX(-14px)} to{opacity:1;transform:translateX(0)} }
+    .li-brand { font-weight:600; color:var(--text); }
+    .li-meta  { font-size:.74rem; color:var(--muted); }
+    .li-cost  { font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--gold); }
+
+    .empty-msg { text-align:center; color:var(--muted); font-size:.86rem; padding:24px 0; font-family:'Hind Siliguri',sans-serif; }
+    .ghost-btn {
+      width:100%; padding:13px; border-radius:var(--r-sm);
+      border:2px solid rgba(200,150,42,.26); background:rgba(255,255,255,.42);
+      color:var(--muted); font-family:'Space Grotesk',sans-serif; font-weight:700;
+      font-size:.84rem; letter-spacing:.06em; cursor:pointer; transition:all .2s ease;
+    }
+    .ghost-btn:hover { border-color:var(--red); color:var(--red); background:rgba(229,62,62,.06); }
+
+    /* ═══════════════════════════════════════════════
+       QUIT VIEW
+    ═══════════════════════════════════════════════ */
+    .quit-setup-wrap { text-align:center; padding:10px 0; }
+    .qs-emoji { font-size:3.6rem; margin-bottom:14px; filter:drop-shadow(0 4px 12px rgba(56,161,105,.22)); }
+    .qs-title { font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:800; margin-bottom:8px; color:var(--text); }
+    .qs-desc  { font-family:'Hind Siliguri',sans-serif; font-size:.88rem; color:var(--muted); margin-bottom:22px; line-height:1.6; }
+    .date-input {
+      width:100%; padding:12px 16px; border-radius:var(--r-sm);
+      background:rgba(255,255,255,.72); border:1.5px solid rgba(255,255,255,.95);
+      color:var(--text); font-family:'Inter',sans-serif; font-size:.9rem;
+      margin-bottom:14px; outline:none; transition:all .2s;
+    }
+    .date-input:focus { border-color:rgba(200,150,42,.5); box-shadow:0 0 0 3px rgba(200,150,42,.12); }
+    .primary-btn {
+      padding:14px 30px; border-radius:var(--r-sm); border:none;
+      background:linear-gradient(135deg,var(--gold) 0%,var(--accent) 100%);
+      color:white; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.92rem;
+      cursor:pointer; transition:all .2s ease; box-shadow:0 6px 22px rgba(200,150,42,.36);
+    }
+    .primary-btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(200,150,42,.46); }
+    .primary-btn:active { transform:scale(.97); }
+    .primary-btn.full { width:100%; }
+
+    .sft-wrap { text-align:center; padding:6px 0 14px; }
+    .sft-lbl { font-family:'Space Grotesk',sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+    .sft-time { font-family:'Space Grotesk',sans-serif; font-size:clamp(2.4rem,9vw,4rem); font-weight:800; color:var(--green); line-height:1; margin-bottom:6px; }
+    .sft-tagline { font-family:'Hind Siliguri',sans-serif; font-style:italic; font-size:.86rem; color:var(--muted); margin-bottom:16px; }
+    .ms-bar-wrap { background:rgba(200,150,80,.12); border-radius:50px; height:7px; overflow:hidden; margin-bottom:6px; }
+    .ms-bar { height:100%; border-radius:50px; background:linear-gradient(90deg,var(--green),#68d391); transition:width .6s ease; }
+    .ms-next { font-size:.72rem; color:var(--muted); text-align:center; }
+
+    .qs-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:0; }
+    .qs-box  { background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.84); border-radius:var(--r-sm); padding:16px 14px; }
+    .qs-box-lbl { font-family:'Space Grotesk',sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    .qs-box-val { font-family:'Space Grotesk',sans-serif; font-size:1.65rem; font-weight:800; color:var(--text); }
+    .qs-box-unit { font-size:.75rem; color:var(--muted); font-weight:500; }
+
+    .urge-btn {
+      width:100%; padding:14px; border-radius:var(--r-sm);
+      border:2px solid rgba(56,161,105,.3); background:rgba(56,161,105,.07);
+      color:var(--green); font-family:'Space Grotesk',sans-serif; font-weight:700;
+      font-size:.88rem; cursor:pointer; transition:all .2s ease; margin-top:4px;
+    }
+    .urge-btn:hover { background:rgba(56,161,105,.14); border-color:rgba(56,161,105,.52); transform:translateY(-1px); }
+
+    .milestones { display:flex; flex-direction:column; gap:9px; }
+    .ms-item {
+      display:flex; align-items:center; gap:14px; padding:13px 15px;
+      background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.84);
+      border-radius:var(--r-sm); transition:all .22s ease;
+    }
+    .ms-item.done { background:rgba(56,161,105,.08); border-color:rgba(56,161,105,.2); }
+    .ms-ico {
+      width:34px; height:34px; border-radius:50%; flex-shrink:0;
+      background:rgba(200,150,80,.12); display:flex; align-items:center; justify-content:center; font-size:1rem;
+      transition:all .3s;
+    }
+    .ms-item.done .ms-ico { background:rgba(56,161,105,.15); }
+    .ms-info { flex:1; }
+    .ms-title { font-family:'Space Grotesk',sans-serif; font-size:.87rem; font-weight:700; color:var(--text); }
+    .ms-sub   { font-size:.73rem; color:var(--muted); }
+    .ms-badge {
+      font-family:'Space Grotesk',sans-serif; font-size:.68rem; font-weight:700;
+      padding:4px 11px; border-radius:20px; background:rgba(200,150,80,.12);
+      color:var(--muted); letter-spacing:.04em;
+    }
+    .ms-item.done .ms-badge { background:rgba(56,161,105,.15); color:var(--green); }
+
+    /* ═══════════════════════════════════════════════
+       HISTORY VIEW
+    ═══════════════════════════════════════════════ */
+    .hist-day {
+      background:var(--glass); backdrop-filter:blur(22px) saturate(1.7);
+      -webkit-backdrop-filter:blur(22px) saturate(1.7);
+      border:1.5px solid var(--glass-bd); border-radius:var(--r); overflow:hidden;
+      box-shadow:var(--shadow); margin-bottom:12px; transition:all .22s ease;
+    }
+    .hist-day:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+    .hist-hdr {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:16px 18px; cursor:pointer;
+      position: relative;
+    }
+    .hist-hdr::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--accent));
+    }
+    .hist-date  { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.9rem; color:var(--text); }
+    .hist-total { font-family:'Space Grotesk',sans-serif; font-size:.86rem; font-weight:700; color:var(--gold); }
+    .hist-body  { display:none; border-top:1px solid rgba(200,150,80,.12); }
+    .hist-day.open .hist-body { display:block; animation:venter .22s ease; }
+    .hist-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:10px 18px; font-size:.85rem;
+    }
+    .hist-row:not(:last-child) { border-bottom:1px solid rgba(200,150,80,.09); }
+    .hist-brand { color:var(--text2); }
+    .hist-cost  { font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--gold); }
+
+    /* ═══════════════════════════════════════════════
+       FULL-PAGE OVERLAY
+    ═══════════════════════════════════════════════ */
+    #overlay {
+      position:fixed; inset:0; z-index:900;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:28px;
+      opacity:0; pointer-events:none; transition:opacity .4s ease;
+    }
+    #overlay.show { opacity:1; pointer-events:all; }
+    #ov-bg { position:absolute; inset:0; backdrop-filter:blur(30px) saturate(1.3); -webkit-backdrop-filter:blur(30px) saturate(1.3); }
+
+    #overlay.lvl5  #ov-bg { background:rgba(80,8,8,0.76); }
+    #overlay.lvl10 #ov-bg { background:rgba(100,38,4,0.80); }
+    #overlay.lvl15 #ov-bg { background:rgba(28,8,50,0.84); }
+
+    #ov-body { position:relative; z-index:1; max-width:460px; }
+    #ov-ciggs { font-size:clamp(2.2rem,7vw,4rem); margin-bottom:14px; animation:wgl .6s ease infinite alternate; }
+    @keyframes wgl { from{transform:rotate(-10deg) scale(1)} to{transform:rotate(10deg) scale(1.1)} }
+    #ov-text {
+      font-family:'Hind Siliguri','Space Grotesk',sans-serif;
+      font-size:clamp(1.35rem,5.5vw,2.4rem); font-weight:800; line-height:1.3;
+      white-space:pre-line; margin-bottom:8px;
+    }
+    #overlay.lvl5  #ov-text { color:#ff6b9d; text-shadow:0 0 32px rgba(255,107,157,.55); }
+    #overlay.lvl10 #ov-text { color:#fed7aa; text-shadow:0 0 32px rgba(254,215,170,.45); }
+    #overlay.lvl15 #ov-text { color:#d946ef; text-shadow:0 0 32px rgba(217,70,239,.55); }
+
+    #ov-sub { font-family:'Hind Siliguri',sans-serif; font-size:.88rem; opacity:.78; margin-bottom:26px; }
+    #overlay.lvl5  #ov-sub { color:#ffb3cc; }
+    #overlay.lvl10 #ov-sub { color:#fed7aa; }
+    #overlay.lvl15 #ov-sub { color:#e879f9; }
+
+    #ov-close {
+      padding:13px 32px; border-radius:50px; background:transparent;
+      font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.9rem;
+      cursor:pointer; transition:all .2s ease; border:2.5px solid currentColor;
+    }
+    #overlay.lvl5  #ov-close { color:#ff6b9d; }
+    #overlay.lvl10 #ov-close { color:#fed7aa; }
+    #overlay.lvl15 #ov-close { color:#d946ef; }
+    #ov-close:hover { background:rgba(255,255,255,.18); }
+
+    /* ═══════════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════════ */
+    #toast {
+      position:fixed; bottom:calc(var(--nav-h) + 16px); left:50%;
+      transform:translateX(-50%) translateY(60px);
+      background:var(--glass-deep); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      border:1.5px solid var(--glass-bd); border-radius:22px;
+      padding:12px 24px; font-family:'Hind Siliguri','Inter',sans-serif;
+      font-size:.92rem; font-weight:600; color:var(--text);
+      box-shadow:0 8px 32px rgba(160,100,40,.14); z-index:200;
+      transition:transform .38s cubic-bezier(.34,1.56,.64,1), opacity .38s;
+      opacity:0; white-space:nowrap; max-width:90vw; text-align:center;
+    }
+    #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    /* ═══════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════ */
+    @media (max-width:420px) {
+      .brand-grid { grid-template-columns:1fr 1fr; }
+      .damage-grid { gap:7px; }
+      .dmg-val { font-size:1.45rem; }
+      .card { padding:18px 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BG ORBS -->
+<div class="bg-orbs">
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+  <div class="orb orb3"></div><div class="orb orb4"></div>
+</div>
+
+<!-- SMOKE CANVAS -->
+<canvas id="smokeCanvas"></canvas>
+
+<!-- CROSSED CIGG WATERMARK -->
+<svg class="cigg-watermark" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+  <g transform="rotate(-38,200,90)">
+    <rect x="55" y="87" width="230" height="7" rx="3.5" fill="#d4b896"/>
+    <rect x="55" y="87" width="10" height="7" rx="3" fill="#ff8050"/>
+    <rect x="255" y="86" width="30" height="9" rx="4" fill="#e8c9a0"/>
+    <rect x="58" y="87" width="195" height="7" fill="url(#cg1)"/>
+  </g>
+  <g transform="rotate(38,200,90)">
+    <rect x="115" y="87" width="230" height="7" rx="3.5" fill="#d4b896"/>
+    <rect x="115" y="87" width="10" height="7" rx="3" fill="#ff6030"/>
+    <rect x="315" y="86" width="30" height="9" rx="4" fill="#e8c9a0"/>
+    <rect x="118" y="87" width="195" height="7" fill="url(#cg2)"/>
+  </g>
+  <path d="M65 74 Q70 54 63 32" stroke="rgba(180,155,130,.38)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M72 74 Q79 50 72 28" stroke="rgba(180,155,130,.22)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M125 74 Q120 54 127 32" stroke="rgba(180,155,130,.38)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fffae0"/><stop offset="100%" stop-color="#d4b896"/></linearGradient>
+    <linearGradient id="cg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fffae0"/><stop offset="100%" stop-color="#d4b896"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <div id="ov-bg"></div>
+  <div id="ov-body">
+    <div id="ov-ciggs">🚬💀🚬</div>
+    <div id="ov-text">কিরে bainchod আর কত টানবি?</div>
+    <div id="ov-sub">ভাই একটু থাম না কিরে...</div>
+    <button id="ov-close" onclick="closeOverlay()">Ok ok bhai 🤙</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">দে টান দে টান 🚬</div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="logo"><span class="logo-m">MADAR</span><span class="logo-f">FADAR</span><span class="logo-e">🚬</span></div>
+</header>
+
+<!-- VIEWS -->
+<div class="views">
+
+  <!-- ══════════ TRACKER ══════════ -->
+  <div class="view active" id="view-tracker">
+    <div class="pg-head">
+      <div class="pg-pill">TODAY'S TRACKER</div>
+      <div class="pg-title"><span class="dk">MADAR</span><span class="gd">FADAR</span></div>
+      <div class="pg-sub">আজকে কয়টা টানলি? 🚬</div>
+    </div>
+
+    <!-- Brand select -->
+    <div class="card">
+      <div class="card-bar bar-o"></div>
+      <div class="ctitle">🚬 Choose Your Poison</div>
+      <div class="brand-grid" id="brandGrid"></div>
+      <div id="brandWarnMsg">⚠️ আগে brand select kor bhai!</div>
+    </div>
+
+    <!-- Qty + Add -->
+    <div class="card">
+      <div class="card-bar bar-d"></div>
+      <div class="ctitle">📦 Quantity</div>
+      <div class="qty-row">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-num" id="qtyVal">1</div>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+        <span class="qty-lbl">sticks</span>
+      </div>
+      <!-- Threshold warning pills -->
+      <div class="thresh-pills" id="threshPills" style="display:none;"></div>
+      <div class="dbar-wrap"><div class="dbar" id="dangerBar"></div></div>
+      <div class="dbar-labels">
+        <span id="todayLbl">0 today</span>
+        <span>⚠️ 15 = danger zone</span>
+      </div>
+      <button class="add-btn" onclick="addEntry()">🚬 ADD TO TODAY'S COUNT</button>
+    </div>
+
+    <!-- TODAY'S DAMAGE -->
+    <div class="card">
+      <div class="card-bar bar-r"></div>
+      <div class="ctitle">💥 Today's Damage</div>
+      <div class="damage-grid">
+        <div class="dmg-box">
+          <div class="dmg-lbl">Total Sticks</div>
+          <div class="dmg-val" id="dSticks">0</div>
+          <div class="dmg-sub bn">টান মারলি</div>
+        </div>
+        <div class="dmg-box">
+          <div class="dmg-lbl">Total Cost</div>
+          <div class="dmg-val" id="dCost">৳0</div>
+          <div class="dmg-sub bn">টাকা পুড়াইলি</div>
+        </div>
+        <div class="dmg-box">
+          <div class="dmg-lbl">Nicotine (mg)</div>
+          <div class="dmg-val" id="dNic">0</div>
+          <div class="dmg-sub bn">শরীরে ঢুকাইলি</div>
+        </div>
+      </div>
+      <div class="roast-banner" id="roastBanner"></div>
+    </div>
+
+    <!-- Log -->
+    <div class="card">
+      <div class="card-bar bar-d"></div>
+      <div class="ctitle">📋 Today's Log</div>
+      <ul class="log-list" id="logList">
+        <li><div class="empty-msg">No entries yet. Tor cigg kothay? 🤔</div></li>
+      </ul>
+    </div>
+
+    <!-- Reset -->
+    <div class="card" style="padding:14px 20px;">
+      <button class="ghost-btn" onclick="resetDay()">🗑️ Reset Today's Data</button>
+    </div>
+  </div>
+
+  <!-- ══════════ QUIT ══════════ -->
+  <div class="view" id="view-quit">
+    <div class="pg-head">
+      <div class="pg-pill">QUIT JOURNEY</div>
+      <div class="pg-title"><span class="dk">MADAR</span><span class="gd">FADAR</span></div>
+      <div class="pg-sub bn">ছেড়ে দে ভাই বাঁচ একটু 🌱</div>
+    </div>
+
+    <!-- Setup card (when no quit date) -->
+    <div class="card" id="qSetupCard">
+      <div class="card-bar bar-g"></div>
+      <div class="quit-setup-wrap">
+        <div class="qs-emoji">🌱</div>
+        <div class="qs-title">Start Your Quit Journey</div>
+        <div class="qs-desc">ভাই একবার চেষ্টা করলে ক্ষতি কী?<br/>তোর জীবনটা বাঁচাও — lungs বলতেছে please!</div>
+        <input type="datetime-local" id="quitDate" class="date-input" />
+        <button class="primary-btn full" onclick="startQuit()">🚭 I Quit — Starting Now!</button>
+      </div>
+    </div>
+
+    <!-- Active quit section -->
+    <div id="qActive" style="display:none;">
+      <!-- Timer -->
+      <div class="card">
+        <div class="card-bar bar-g"></div>
+        <div class="sft-wrap">
+          <div class="sft-lbl">SMOKE-FREE FOR</div>
+          <div class="sft-time" id="sfTime">00H 00M 00S</div>
+          <div class="sft-tagline">Stronger than the craving. 💪</div>
+          <div class="ms-bar-wrap"><div class="ms-bar" id="msBar" style="width:0%"></div></div>
+          <div class="ms-next" id="msNext">Next: Blood pressure normalizes (20m)</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="card">
+        <div class="card-bar bar-d"></div>
+        <div class="ctitle">📊 Progress Stats</div>
+        <div class="qs-grid">
+          <div class="qs-box">
+            <div class="qs-box-lbl">Cigs avoided</div>
+            <div class="qs-box-val" id="qcAvoided">0</div>
+          </div>
+          <div class="qs-box">
+            <div class="qs-box-lbl">Money saved</div>
+            <div class="qs-box-val">৳<span id="qcMoney">0</span></div>
+          </div>
+          <div class="qs-box">
+            <div class="qs-box-lbl">Life regained</div>
+            <div class="qs-box-val"><span id="qcLife">0</span> <span class="qs-box-unit">min</span></div>
+          </div>
+          <div class="qs-box">
+            <div class="qs-box-lbl">Urges beaten</div>
+            <div class="qs-box-val" id="qcUrges">0</div>
+          </div>
+        </div>
+        <button class="urge-btn" onclick="beatUrge()">💪 I Resisted an Urge!</button>
+      </div>
+
+      <!-- Milestones -->
+      <div class="card">
+        <div class="card-bar bar-g"></div>
+        <div class="ctitle">🏆 Health Milestones</div>
+        <div class="milestones" id="milestoneList"></div>
+      </div>
+
+      <div class="card" style="padding:14px 20px;">
+        <button class="ghost-btn" onclick="resetQuit()">🔄 Reset Quit Journey</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ HISTORY ══════════ -->
+  <div class="view" id="view-history">
+    <div class="pg-head">
+      <div class="pg-pill">PAST RECORDS</div>
+      <div class="pg-title"><span class="dk">MADAR</span><span class="gd">FADAR</span></div>
+      <div class="pg-sub bn">আগের পাপের হিসাব 📜</div>
+    </div>
+    <div id="histContainer">
+      <div class="card" style="text-align:center;">
+        <div class="empty-msg">No records yet. Tar mane aji prottom din? 🥹</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /views -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-tab active" onclick="switchView('tracker',this)">
+    <div class="nav-icon">⊞</div>
+    <div class="nav-label">Tracker</div>
+    <div class="nav-badge" id="trackerBadge" style="display:none;"></div>
+  </button>
+  <button class="nav-tab" onclick="switchView('quit',this)">
+    <div class="nav-icon">⏱</div>
+    <div class="nav-label">Quit</div>
+  </button>
+  <button class="nav-tab" onclick="switchView('history',this)">
+    <div class="nav-icon">📋</div>
+    <div class="nav-label">History</div>
+  </button>
+</nav>
+
+<script>
+/* ════════════════════════════════════════════
+   CONSTANTS
+════════════════════════════════════════════ */
+const BRANDS = [
+  { id:'lucky',    name:'Lucky Strike',         price:12, emoji:'⭐', nic:1.0 },
+  { id:'camel',    name:'Camel',                price:10, emoji:'🐫', nic:1.1 },
+  { id:'marlboro', name:'Marlboro Gold/Advance', price:20, emoji:'🥇', nic:0.8 },
+  { id:'goldleaf', name:'Gold Leaf Switch',      price:15, emoji:'🍃', nic:0.8 },
+  { id:'bh',       name:'Benson & Hedges',       price:20, emoji:'👑', nic:1.0 },
+];
+
+const MILESTONES = [
+  { label:'Blood pressure normalizes', sub:'20 min smoke-free',   ms:20*60*1000 },
+  { label:'Oxygen levels recover',     sub:'8 hours smoke-free',  ms:8*60*60*1000 },
+  { label:'Heart attack risk drops',   sub:'24 hours smoke-free', ms:24*60*60*1000 },
+  { label:'Taste & smell improving',   sub:'48 hours smoke-free', ms:48*60*60*1000 },
+  { label:'Breathing gets easier',     sub:'3 days smoke-free',   ms:3*24*60*60*1000 },
+  { label:'Circulation improved',      sub:'2 weeks smoke-free',  ms:14*24*60*60*1000 },
+  { label:'Lung function improves',    sub:'1 month smoke-free',  ms:30*24*60*60*1000 },
+  { label:'Heart disease risk halved', sub:'1 year smoke-free',   ms:365*24*60*60*1000 },
+];
+
+const VIBE = [
+  'দে টান দে টান 🚬','দে টান দে টান bhai! 💨',
+  'দে টান দে টান 😤','দে টান দে টান — tk shesh hobe 💸',
+  'দে টান দে টান bainchod 🌫️','দে টান দে টান re pagol 🔥',
+];
+
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+const TODAY = new Date().toDateString();
+let allEntries   = JSON.parse(localStorage.getItem('mf_all')  || '[]');
+let entries      = allEntries.filter(e => e.date === TODAY);
+let quitData     = JSON.parse(localStorage.getItem('mf_quit') || 'null');
+let selBrand     = null;
+let qty          = 1;
+let sfIntervalId = null;
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+buildBrands();
+renderLog();
+updateStats();
+renderHistory();
+initQuit();
+initSmoke();
+
+/* ════════════════════════════════════════════
+   VIEW SWITCH
+════════════════════════════════════════════ */
+function switchView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  (btn || document.querySelector(`[onclick*="${name}"]`)).classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'quit') updateQuitTimer();
+}
+
+/* ════════════════════════════════════════════
+   BRANDS
+════════════════════════════════════════════ */
+function buildBrands() {
+  const g = document.getElementById('brandGrid');
+  g.innerHTML = '';
+  BRANDS.forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'brand-card' + (selBrand?.id===b.id?' sel':'');
+    d.id = 'bc_' + b.id;
+    d.innerHTML = `<span class="bn-emoji">${b.emoji}</span><div class="bn-name">${b.name}</div><div class="bn-price">৳<b>${b.price}</b> / stick</div>`;
+    d.onclick = () => {
+      selBrand = b;
+      document.getElementById('brandWarnMsg').style.display = 'none';
+      document.querySelectorAll('.brand-card').forEach(c => c.classList.remove('sel'));
+      d.classList.add('sel');
+    };
+    g.appendChild(d);
+  });
+}
+
+/* ════════════════════════════════════════════
+   QTY
+════════════════════════════════════════════ */
+function changeQty(d) {
+  qty = Math.max(1, qty + d);
+  document.getElementById('qtyVal').textContent = qty;
+}
+
+/* ════════════════════════════════════════════
+   ADD ENTRY
+════════════════════════════════════════════ */
+function addEntry() {
+  if (!selBrand) {
+    const w = document.getElementById('brandWarnMsg');
+    w.style.display = 'block';
+    return;
+  }
+  const e = {
+    id: Date.now(), date: TODAY, brand: selBrand, qty,
+    cost: selBrand.price * qty,
+    nic: +(selBrand.nic * qty).toFixed(2),
+    time: new Date().toLocaleTimeString('en-BD',{hour:'2-digit',minute:'2-digit'}),
+  };
+  entries.push(e);
+  save();
+  renderLog();
+  const total = getTotal();
+  updateStats(total);
+
+  // Toast every single time
+  showToast(VIBE[(entries.length-1) % VIBE.length]);
+
+  // Milestone overlays — only fire when threshold is first crossed
+  if (total > 15) {
+    setTimeout(() => showOverlay('lvl15','😂🤣💀',
+      'কি ছেরে চলে গেছে? 😂',
+      '15+ শেষ! Tor lungs আর নেই bhai 💀 শুধু tar আর nicotine বাকি। Haha! 🤣\nBainchod tor tk-ও গেল, lungs-ও গেল!',
+      'Haha... thik ache 💀'), 650);
+  } else if (total === 11) {
+    setTimeout(() => showOverlay('lvl10','😩😰',
+      'Tham bhai tham!',
+      'Tor eto tk nai! 💸\nEkta meal er tk diye cigg khatesh?\nBhai seriously tham ektu — kidhne jabi tui!',
+      'Ok thambo... maybe 🙄'), 650);
+  } else if (total === 6) {
+    setTimeout(() => showOverlay('lvl5','😤🚬💀',
+      'কিরে bainchod আর কত টানবি?\nকিরে bainchod আর কত টানবি! 🚬💨',
+      'ভাই একটু থাম না কিরে...',
+      'Ok ok bhai 🤙'), 650);
+  }
+}
+
+/* ════════════════════════════════════════════
+   TOTALS
+════════════════════════════════════════════ */
+function getTotal() { return entries.reduce((s,e)=>s+e.qty,0); }
+function getCost()  { return entries.reduce((s,e)=>s+e.cost,0); }
+function getNic()   { return +(entries.reduce((s,e)=>s+e.nic,0)).toFixed(1); }
+
+/* ════════════════════════════════════════════
+   STATS UPDATE (Tracker)
+════════════════════════════════════════════ */
+function updateStats(total) {
+  total = total ?? getTotal();
+  document.getElementById('dSticks').textContent = total;
+  document.getElementById('dCost').textContent   = '৳' + getCost();
+  document.getElementById('dNic').textContent    = getNic();
+  document.getElementById('todayLbl').textContent = total + ' today';
+
+  // Danger bar
+  document.getElementById('dangerBar').style.width = Math.min((total/15)*100,100) + '%';
+
+  // Threshold warning pills
+  const pp = document.getElementById('threshPills');
+  pp.innerHTML = '';
+  if (total > 0) pp.style.display = 'flex'; else pp.style.display = 'none';
+  if (total >= 5) {
+    pp.innerHTML += `<span class="warn-pill"><span class="warn-dot"></span>5+ টানা হয়ে গেছে!</span>`;
+  }
+  if (total >= 10) {
+    pp.innerHTML += `<span class="warn-pill"><span class="warn-dot"></span>10+ bhai tham!</span>`;
+  }
+  if (total >= 15) {
+    pp.innerHTML += `<span class="warn-pill"><span class="warn-dot"></span>15+ 💀 lungs গেছে!</span>`;
+  }
+
+  // Tracker badge on nav
+  const badge = document.getElementById('trackerBadge');
+  if (total > 5) {
+    badge.style.display = 'flex';
+    badge.textContent = total > 99 ? '!!' : total;
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // Roast banner
+  const rb = document.getElementById('roastBanner');
+  if (total === 0) {
+    rb.className = 'roast-banner';
+  } else if (total > 15) {
+    rb.className = 'roast-banner show rb-warn';
+    rb.textContent = `${total} টা! কি ছেরে চলে গেছে? 😂🤣 Lungs declare bankrupt bhai!`;
+  } else if (total > 10) {
+    rb.className = 'roast-banner show rb-warn';
+    rb.textContent = `${total} টা! Tham bhai tham, tor eto tk nai! 😩💸`;
+  } else if (total > 5) {
+    rb.className = 'roast-banner show rb-warn';
+    rb.textContent = `${total} টা! কিরে bainchod আর কত টানবি? 🤬🚬`;
+  } else {
+    rb.className = 'roast-banner show rb-ok';
+    rb.textContent = `${total} টা! দে টান দে টান... 🚬`;
+  }
+}
+
+/* ════════════════════════════════════════════
+   LOG
+════════════════════════════════════════════ */
+function renderLog() {
+  const l = document.getElementById('logList');
+  if (!entries.length) {
+    l.innerHTML = '<li><div class="empty-msg">No entries yet. Tor cigg kothay? 🤔</div></li>';
+    return;
+  }
+  l.innerHTML = '';
+  [...entries].reverse().forEach(e => {
+    const li = document.createElement('li');
+    li.className = 'log-item';
+    li.innerHTML = `<div><div class="li-brand">${e.brand.emoji} ${e.brand.name}</div><div class="li-meta">${e.time} · ${e.qty} pcs · ${e.nic}mg nic</div></div><div class="li-cost">৳${e.cost}</div>`;
+    l.appendChild(li);
+  });
+}
+
+/* ════════════════════════════════════════════
+   SAVE
+════════════════════════════════════════════ */
+function save() {
+  const other = allEntries.filter(e => e.date !== TODAY);
+  allEntries = [...other, ...entries];
+  localStorage.setItem('mf_all', JSON.stringify(allEntries));
+}
+
+/* ════════════════════════════════════════════
+   RESET DAY
+════════════════════════════════════════════ */
+function resetDay() {
+  if (!confirm('Tor aaj er saab data delete hobe. Sure?')) return;
+  entries = [];
+  save();
+  renderLog();
+  updateStats(0);
+  showToast('Reset hoise 😔 kal theke kam tana bhai');
+}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+let toastTm;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTm);
+  toastTm = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ════════════════════════════════════════════
+   OVERLAY
+════════════════════════════════════════════ */
+function showOverlay(lvl, ico, text, sub, btn) {
+  const ov = document.getElementById('overlay');
+  ov.className = 'show ' + lvl;
+  document.getElementById('ov-ciggs').textContent = ico;
+  document.getElementById('ov-text').textContent  = text;
+  document.getElementById('ov-sub').textContent   = sub;
+  document.getElementById('ov-close').textContent = btn || 'Ok bhai 🤙';
+}
+function closeOverlay() {
+  document.getElementById('overlay').className = '';
+}
+
+/* ════════════════════════════════════════════
+   QUIT JOURNEY
+════════════════════════════════════════════ */
+function initQuit() {
+  // Pre-fill datetime-local with now
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  const local  = new Date(now.getTime() - offset * 60 * 1000);
+  document.getElementById('quitDate').value = local.toISOString().slice(0,16);
+
+  if (quitData) { showQuitActive(); }
+}
+
+function startQuit() {
+  const val = document.getElementById('quitDate').value;
+  if (!val) { showToast('Ekta date select kor bhai!'); return; }
+  const avgPerDay = getTotal() || 15;
+  const avgPrice  = getTotal() > 0 ? getCost() / getTotal() : 15;
+  quitData = { startTime: new Date(val).getTime(), urges: 0, avgPerDay, avgPrice };
+  localStorage.setItem('mf_quit', JSON.stringify(quitData));
+  showQuitActive();
+  showToast('ভাই শুরু করলি! 💪 tor jonno proud!');
+}
+
+function showQuitActive() {
+  document.getElementById('qSetupCard').style.display = 'none';
+  document.getElementById('qActive').style.display = 'block';
+  updateQuitTimer();
+  if (sfIntervalId) clearInterval(sfIntervalId);
+  sfIntervalId = setInterval(updateQuitTimer, 1000);
+}
+
+function updateQuitTimer() {
+  if (!quitData) return;
+  const elapsed = Date.now() - quitData.startTime;
+  if (elapsed < 0) { document.getElementById('sfTime').textContent = 'Starting soon...'; return; }
+
+  const secs  = Math.floor(elapsed / 1000);
+  const mins  = Math.floor(secs / 60);
+  const hours = Math.floor(mins / 60);
+  const days  = Math.floor(hours / 24);
+  const rH    = hours % 24, rM = mins % 60, rS = secs % 60;
+
+  document.getElementById('sfTime').textContent = days > 0
+    ? `${days}D ${pad(rH)}H ${pad(rM)}M`
+    : `${pad(hours)}H ${pad(rM)}M ${pad(rS)}S`;
+
+  // Milestone progress
+  const next = MILESTONES.find(m => elapsed < m.ms);
+  if (next) {
+    const pct = Math.min((elapsed / next.ms) * 100, 100);
+    document.getElementById('msBar').style.width = pct + '%';
+    document.getElementById('msNext').textContent = `Next: ${next.label} (${next.sub.split(' ')[0]}${next.sub.split(' ')[1]})`;
+  } else {
+    document.getElementById('msBar').style.width = '100%';
+    document.getElementById('msNext').textContent = '🏆 All milestones achieved! Bhai tor lungs legend!';
+  }
+
+  // Stats
+  const elDays  = elapsed / (1000 * 60 * 60 * 24);
+  const avoided  = Math.floor(elDays * (quitData.avgPerDay || 15));
+  const saved    = Math.floor(avoided * (quitData.avgPrice || 15));
+  const life     = avoided * 7;
+  document.getElementById('qcAvoided').textContent = avoided;
+  document.getElementById('qcMoney').textContent   = saved;
+  document.getElementById('qcLife').textContent    = life;
+  document.getElementById('qcUrges').textContent   = quitData.urges || 0;
+
+  renderMilestones(elapsed);
+}
+
+function renderMilestones(elapsed) {
+  const list = document.getElementById('milestoneList');
+  list.innerHTML = '';
+  MILESTONES.forEach(m => {
+    const done = elapsed >= m.ms;
+    const d = document.createElement('div');
+    d.className = 'ms-item' + (done ? ' done' : '');
+    d.innerHTML = `
+      <div class="ms-ico">${done ? '✅' : '⏳'}</div>
+      <div class="ms-info">
+        <div class="ms-title">${m.label}</div>
+        <div class="ms-sub">${m.sub}</div>
+      </div>
+      <div class="ms-badge">${done ? 'Done ✓' : 'Soon'}</div>
+    `;
+    list.appendChild(d);
+  });
+}
+
+function beatUrge() {
+  if (!quitData) return;
+  quitData.urges = (quitData.urges || 0) + 1;
+  localStorage.setItem('mf_quit', JSON.stringify(quitData));
+  document.getElementById('qcUrges').textContent = quitData.urges;
+  showToast('Urge beaten! 💪 bhai tor thickase! +1 respect 😤');
+}
+
+function resetQuit() {
+  if (!confirm('Quit journey reset korbi? Sob data jayabe!')) return;
+  quitData = null;
+  localStorage.removeItem('mf_quit');
+  clearInterval(sfIntervalId);
+  document.getElementById('qSetupCard').style.display = 'block';
+  document.getElementById('qActive').style.display = 'none';
+}
+
+function pad(n) { return String(n).padStart(2,'0'); }
+
+/* ════════════════════════════════════════════
+   HISTORY
+════════════════════════════════════════════ */
+function renderHistory() {
+  const con = document.getElementById('histContainer');
+  // Group by date
+  const grouped = {};
+  allEntries.forEach(e => {
+    if (!grouped[e.date]) grouped[e.date] = [];
+    grouped[e.date].push(e);
+  });
+  const days = Object.keys(grouped).sort((a,b) => new Date(b)-new Date(a));
+  if (!days.length) {
+    con.innerHTML = '<div class="card" style="text-align:center;"><div class="empty-msg">No records yet. Tar mane aji prottom din? 🥹</div></div>';
+    return;
+  }
+  con.innerHTML = '';
+  days.forEach(day => {
+    const dayE   = grouped[day];
+    const total  = dayE.reduce((s,e)=>s+e.cost,0);
+    const sticks = dayE.reduce((s,e)=>s+e.qty,0);
+    // Aggregate by brand
+    const byBrand = {};
+    dayE.forEach(e => {
+      const k = e.brand.name;
+      if (!byBrand[k]) byBrand[k] = { brand:e.brand, qty:0, cost:0 };
+      byBrand[k].qty  += e.qty;
+      byBrand[k].cost += e.cost;
+    });
+    const rows = Object.values(byBrand).map(b =>
+      `<div class="hist-row"><span class="hist-brand">${b.brand.emoji} ${b.brand.name} × ${b.qty}</span><span class="hist-cost">৳${b.cost}</span></div>`
+    ).join('');
+    const div = document.createElement('div');
+    div.className = 'hist-day';
+    div.innerHTML = `
+      <div class="hist-hdr" onclick="this.parentElement.classList.toggle('open')">
+        <div class="hist-date">${day}</div>
+        <div class="hist-total">৳${total} · ${sticks} sticks</div>
+      </div>
+      <div class="hist-body">${rows}</div>
+    `;
+    con.appendChild(div);
+  });
+}
+
+/* ════════════════════════════════════════════
+   SMOKE ANIMATION (Canvas)
+════════════════════════════════════════════ */
+function initSmoke() {
+  const canvas = document.getElementById('smokeCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, parts = [];
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function P() { this.reset(); }
+  P.prototype.reset = function() {
+    // Two emission points (the crossed cigg tips) near bottom-centre
+    const side = Math.random() < 0.5 ? -1 : 1;
+    this.x    = W*0.5 + side*(W*0.07) + (Math.random()-0.5)*44;
+    this.y    = H*0.90;
+    this.vx   = (Math.random()-0.5)*0.42;
+    this.vy   = -(Math.random()*0.68+0.34);
+    this.r    = Math.random()*48+16;
+    this.maxA = Math.random()*0.07+0.022;
+    this.a    = 0;
+    this.life = 0;
+    this.maxL = Math.random()*210+110;
+    this.hue  = Math.random()*18+24;  // warm amber
+    this.sat  = Math.random()*22+14;
+    this.lit  = Math.random()*18+68;
+  };
+  P.prototype.update = function() {
+    this.x  += this.vx + Math.sin(this.life*0.038)*0.38;
+    this.y  += this.vy;
+    this.r  += 0.28;
+    this.life++;
+    const t  = this.life/this.maxL;
+    this.a   = this.maxA * (t<0.15 ? t/0.15 : 1-(t-0.15)/0.85);
+    if (this.life>=this.maxL) this.reset();
+  };
+  P.prototype.draw = function() {
+    const g = ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r);
+    const c = `hsla(${this.hue},${this.sat}%,${this.lit}%,`;
+    g.addColorStop(0, c+this.a+')');
+    g.addColorStop(1, c+'0)');
+    ctx.beginPath(); ctx.fillStyle=g;
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fill();
+  };
+
+  for (let i=0; i<42; i++) {
+    const p = new P();
+    p.life = Math.floor(Math.random()*p.maxL);
+    parts.push(p);
+  }
+  (function loop() {
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  })();
+}
+</script>
+</body>
+</html>
